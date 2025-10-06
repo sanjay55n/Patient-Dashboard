@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MedLife Portal - Patient Dashboard</title>
+    <link rel="icon" href="heart-pulse-solid-full.svg" type="image/png" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #1a73e8;
+        --primary-light: #e8f0fe;
+        --secondary: #34a853;
+        --danger: #ea4335;
+        --warning: #fbbc04;
+        --dark: #202124;
+        --light: #f8f9fa;
+        --gray: #5f6368;
+        --gray-light: #dadce0;
+        --border-radius: 8px;
+        --box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: #f5f7fa;
+        color: var(--dark);
+        line-height: 1.6;
+      }
+
+      .container {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+        width: 250px;
+        background: white;
+        box-shadow: var(--box-shadow);
+        transition: var(--transition);
+        z-index: 100;
+      }
+
+      .sidebar-header {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--gray-light);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo i {
+        color: var(--primary);
+        font-size: 24px;
+      }
+
+      .logo h1 {
+        font-size: 20px;
+        color: var(--dark);
+      }
+
+      .nav-links {
+        padding: 20px 0;
+      }
+
+      .nav-links li {
+        list-style: none;
+        margin-bottom: 5px;
+      }
+
+      .nav-links a {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        text-decoration: none;
+        color: var(--gray);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        background-color: var(--primary-light);
+        color: var(--primary);
+        border-left: 4px solid var(--primary);
+      }
+
+      .nav-links i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+      }
+
+      /* Main Content Styles */
+      .main-content {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--gray-light);
+      }
+
+      .header h2 {
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+      }
+
+      /* Dashboard Grid */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 20px;
+        transition: var(--transition);
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .card-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+
+      .bg-primary {
+        background-color: var(--primary);
+      }
+
+      .bg-secondary {
+        background-color: var(--secondary);
+      }
+
+      .bg-warning {
+        background-color: var(--warning);
+      }
+
+      .bg-danger {
+        background-color: var(--danger);
+      }
+
+      .card-value {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+
+      .card-text {
+        color: var(--gray);
+        font-size: 14px;
+      }
+
+      /* Section Styles */
+      .section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 20px;
+        margin-bottom: 30px;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .section-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .btn {
+        padding: 8px 16px;
+        border-radius: var(--border-radius);
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: var(--transition);
+      }
+
+      .btn-primary {
+        background-color: var(--primary);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #0d62c9;
+      }
+
+      .btn-outline {
+        background-color: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+      }
+
+      .btn-outline:hover {
+        background-color: var(--primary-light);
+      }
+
+      /* Table Styles */
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .table th,
+      .table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--gray-light);
+      }
+
+      .table th {
+        font-weight: 600;
+        color: var(--gray);
+      }
+
+      .status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .status-confirmed {
+        background-color: #e6f4ea;
+        color: var(--secondary);
+      }
+
+      .status-pending {
+        background-color: #fef7e0;
+        color: var(--warning);
+      }
+
+      .status-cancelled {
+        background-color: #fce8e6;
+        color: var(--danger);
+      }
+
+      /* Form Styles */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--dark);
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid var(--gray-light);
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        transition: var(--transition);
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: var(--border-radius);
+        width: 90%;
+        max-width: 600px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .modal-title {
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: var(--gray);
+      }
+
+      /* Message Styles */
+      .message-list {
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .message {
+        padding: 15px;
+        border-radius: var(--border-radius);
+        margin-bottom: 15px;
+        background-color: var(--light);
+      }
+
+      .message-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .message-sender {
+        font-weight: 600;
+        color: var(--dark);
+      }
+
+      .message-time {
+        color: var(--gray);
+        font-size: 14px;
+      }
+
+      .message-content {
+        color: var(--dark);
+      }
+
+      .message-input {
+        display: flex;
+        margin-top: 20px;
+      }
+
+      .message-input input {
+        flex: 1;
+        padding: 12px 15px;
+        border: 1px solid var(--gray-light);
+        border-radius: var(--border-radius) 0 0 var(--border-radius);
+      }
+
+      .message-input button {
+        border-radius: 0 var(--border-radius) var(--border-radius) 0;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 992px) {
+        .container {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: auto;
+        }
+
+        .nav-links {
+          display: flex;
+          overflow-x: auto;
+          padding: 10px 0;
+        }
+
+        .nav-links li {
+          margin-bottom: 0;
+          flex-shrink: 0;
+        }
+
+        .nav-links a {
+          border-left: none;
+          border-bottom: 4px solid transparent;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+          border-left: none;
+          border-bottom: 4px solid var(--primary);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+
+        .user-info {
+          align-self: flex-end;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">
+            <i class="fas fa-heartbeat"></i>
+            <h1>MedLife Portal</h1>
+          </div>
+        </div>
+        <ul class="nav-links">
+          <li>
+            <a href="#" class="active"><i class="fas fa-home"></i> Dashboard</a>
+          </li>
+          <li>
+            <a href="#"><i class="fas fa-calendar-check"></i> Appointments</a>
+          </li>
+          <li>
+            <a href="#"><i class="fas fa-file-medical"></i> Medical Records</a>
+          </li>
+          <li>
+            <a href="#"
+              ><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a
+            >
+          </li>
+          <li>
+            <a href="#"><i class="fas fa-comment-medical"></i> Messages</a>
+          </li>
+          <li>
+            <a href="#"><i class="fas fa-cog"></i> Settings</a>
+          </li>
+          <li>
+            <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <div class="header">
+          <h2>Patient Dashboard</h2>
+          <div class="user-info">
+            <div class="user-avatar">JD</div>
+            <div>
+              <div>John Doe</div>
+              <div style="font-size: 14px; color: var(--gray)">
+                Patient ID: MLP-2023-001
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Upcoming Appointments</div>
+              <div class="card-icon bg-primary">
+                <i class="fas fa-calendar-alt"></i>
+              </div>
+            </div>
+            <div class="card-value">2</div>
+            <div class="card-text">Next: Tomorrow, 10:00 AM</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Unread Messages</div>
+              <div class="card-icon bg-secondary">
+                <i class="fas fa-envelope"></i>
+              </div>
+            </div>
+            <div class="card-value">3</div>
+            <div class="card-text">From Dr. Smith and Nurse Jane</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Pending Prescriptions</div>
+              <div class="card-icon bg-warning">
+                <i class="fas fa-pills"></i>
+              </div>
+            </div>
+            <div class="card-value">1</div>
+            <div class="card-text">Ready for pickup</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Medical Tests</div>
+              <div class="card-icon bg-danger">
+                <i class="fas fa-vial"></i>
+              </div>
+            </div>
+            <div class="card-value">4</div>
+            <div class="card-text">2 results available</div>
+          </div>
+        </div>
+
+        <!-- Appointments Section -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Recent Appointments</div>
+            <button class="btn btn-primary" id="bookAppointmentBtn">
+              Book New Appointment
+            </button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Oct 15, 2023 - 10:00 AM</td>
+                <td>Dr. Sarah Johnson</td>
+                <td>Cardiology</td>
+                <td><span class="status status-confirmed">Confirmed</span></td>
+                <td>
+                  <button class="btn btn-outline">Reschedule</button>
+                  <button class="btn btn-outline" style="margin-left: 5px">
+                    Cancel
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>Oct 10, 2023 - 2:30 PM</td>
+                <td>Dr. Michael Chen</td>
+                <td>Orthopedics</td>
+                <td><span class="status status-confirmed">Completed</span></td>
+                <td>
+                  <button class="btn btn-outline">View Details</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Oct 5, 2023 - 11:15 AM</td>
+                <td>Dr. Emily Rodriguez</td>
+                <td>Dermatology</td>
+                <td><span class="status status-cancelled">Cancelled</span></td>
+                <td>
+                  <button class="btn btn-outline">Book Again</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Medical History Section -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Medical History</div>
+            <button class="btn btn-outline">View Full History</button>
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+              gap: 15px;
+            "
+          >
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Allergies</div>
+                <i class="fas fa-allergies" style="color: var(--danger)"></i>
+              </div>
+              <div class="card-text">Penicillin, Pollen</div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Current Medications</div>
+                <i class="fas fa-pills" style="color: var(--primary)"></i>
+              </div>
+              <div class="card-text">Lisinopril, Atorvastatin</div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Chronic Conditions</div>
+                <i class="fas fa-heartbeat" style="color: var(--secondary)"></i>
+              </div>
+              <div class="card-text">Hypertension, Asthma</div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Recent Tests</div>
+                <i class="fas fa-vial" style="color: var(--warning)"></i>
+              </div>
+              <div class="card-text">Blood Work (Oct 5), X-Ray (Sep 28)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages Section -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">Recent Messages</div>
+            <button class="btn btn-primary" id="newMessageBtn">
+              New Message
+            </button>
+          </div>
+          <div class="message-list">
+            <div class="message">
+              <div class="message-header">
+                <div class="message-sender">Dr. Sarah Johnson</div>
+                <div class="message-time">Today, 9:30 AM</div>
+              </div>
+              <div class="message-content">
+                Your test results are in. Please schedule a follow-up
+                appointment to discuss them.
+              </div>
+            </div>
+            <div class="message">
+              <div class="message-header">
+                <div class="message-sender">Nurse Jane Wilson</div>
+                <div class="message-time">Yesterday, 3:45 PM</div>
+              </div>
+              <div class="message-content">
+                Just checking in to see how you're feeling after starting the
+                new medication.
+              </div>
+            </div>
+            <div class="message">
+              <div class="message-header">
+                <div class="message-sender">Billing Department</div>
+                <div class="message-time">Oct 8, 2023</div>
+              </div>
+              <div class="message-content">
+                Your insurance has been processed for your recent visit. A
+                summary is available in your portal.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Book Appointment Modal -->
+    <div class="modal" id="appointmentModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">Book New Appointment</div>
+          <button class="close">&times;</button>
+        </div>
+        <form id="appointmentForm">
+          <div class="form-group">
+            <label class="form-label">Select Department</label>
+            <select class="form-control">
+              <option>Cardiology</option>
+              <option>Orthopedics</option>
+              <option>Dermatology</option>
+              <option>Neurology</option>
+              <option>Pediatrics</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Doctor</label>
+            <select class="form-control">
+              <option>Any Available</option>
+              <option>Dr. Sarah Johnson</option>
+              <option>Dr. Michael Chen</option>
+              <option>Dr. Emily Rodriguez</option>
+              <option>Dr. James Wilson</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Date</label>
+            <input type="date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Time</label>
+            <select class="form-control">
+              <option>Morning (9 AM - 12 PM)</option>
+              <option>Afternoon (1 PM - 4 PM)</option>
+              <option>Evening (5 PM - 7 PM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reason for Visit</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              placeholder="Briefly describe your symptoms or reason for appointment"
+            ></textarea>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: flex-end;
+              gap: 10px;
+              margin-top: 20px;
+            "
+          >
+            <button type="button" class="btn btn-outline close">Cancel</button>
+            <button type="submit" class="btn btn-primary">
+              Book Appointment
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- New Message Modal -->
+    <div class="modal" id="messageModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title">New Message</div>
+          <button class="close">&times;</button>
+        </div>
+        <form id="messageForm">
+          <div class="form-group">
+            <label class="form-label">To</label>
+            <select class="form-control">
+              <option>Dr. Sarah Johnson (Cardiologist)</option>
+              <option>Dr. Michael Chen (Orthopedist)</option>
+              <option>Dr. Emily Rodriguez (Dermatologist)</option>
+              <option>Nurse Jane Wilson</option>
+              <option>Billing Department</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Enter message subject"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea
+              class="form-control"
+              rows="5"
+              placeholder="Type your message here"
+            ></textarea>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: flex-end;
+              gap: 10px;
+              margin-top: 20px;
+            "
+          >
+            <button type="button" class="btn btn-outline close">Cancel</button>
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Modal functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        const appointmentModal = document.getElementById("appointmentModal");
+        const messageModal = document.getElementById("messageModal");
+        const bookAppointmentBtn =
+          document.getElementById("bookAppointmentBtn");
+        const newMessageBtn = document.getElementById("newMessageBtn");
+        const closeButtons = document.querySelectorAll(".close");
+
+        // Open appointment modal
+        bookAppointmentBtn.addEventListener("click", function () {
+          appointmentModal.style.display = "flex";
+        });
+
+        // Open message modal
+        newMessageBtn.addEventListener("click", function () {
+          messageModal.style.display = "flex";
+        });
+
+        // Close modals
+        closeButtons.forEach((button) => {
+          button.addEventListener("click", function () {
+            appointmentModal.style.display = "none";
+            messageModal.style.display = "none";
+          });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener("click", function (event) {
+          if (event.target === appointmentModal) {
+            appointmentModal.style.display = "none";
+          }
+          if (event.target === messageModal) {
+            messageModal.style.display = "none";
+          }
+        });
+
+        // Form submissions
+        document
+          .getElementById("appointmentForm")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+            alert("Appointment request submitted successfully!");
+            appointmentModal.style.display = "none";
+          });
+
+        document
+          .getElementById("messageForm")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+            alert("Message sent successfully!");
+            messageModal.style.display = "none";
+          });
+      });
+    </script>
+  </body>
+</html>
